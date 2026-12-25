@@ -25,3 +25,33 @@ body {
 a {
   text-underline-offset: 0.18em;
 }
+
+.site-display {
+  font-family: var(--site-display), ui-serif, Georgia, serif;
+}
+
+.site-body {
+  font-family: var(--site-body), ui-sans-serif, system-ui, sans-serif;
+}
+
+.gallery-masonry {
+  columns: 1;
+  column-gap: 1rem;
+}
+
+@media (min-width: 640px) {
+  .gallery-masonry {
+    columns: 2;
+  }
+}
+
+@media (min-width: 1024px) {
+  .gallery-masonry {
+    columns: 3;
+  }
+}
+
+.gallery-masonry figure {
+  break-inside: avoid;
+  margin-bottom: 1rem;
+}
