@@ -1,0 +1,42 @@
+[
+  {
+    "name": "Hand & Spoon Ice Cream",
+    "liveUrl": "https://hand-spoon-ice-cream.github.io/HS/",
+    "category": "Ice cream shop (family-owned, Redondo Beach)",
+    "description": "Official website for Hand & Spoon Ice Cream Shop Redondo; earlier version at https://advait-sameer.github.io/HS-website/",
+    "source": "GitHub org repo Hand-Spoon-Ice-Cream/HS (contributors: Advait-creates, Pizzasamrad), GitHub Pages, HTTP 200; earlier repo Advait-Sameer/HS-website",
+    "repo": "https://github.com/Hand-Spoon-Ice-Cream/HS"
+  },
+  {
+    "name": "Racket Swingers",
+    "liveUrl": "https://rs-lomita.github.io/Racket-Swingers/",
+    "category": "Tennis shop / training (family-run, Lomita)",
+    "description": "Official Website for Racket Swingers Lomita; includes gallery and stringing pages",
+    "source": "GitHub org repo RS-Lomita/Racket-Swingers (contributors: Pizzasamrad, Advait-creates), GitHub Pages, HTTP 200",
+    "repo": "https://github.com/RS-Lomita/Racket-Swingers"
+  },
+  {
+    "name": "Quickly Boba",
+    "liveUrl": "https://qb-carson.github.io/quickly-boba/",
+    "category": "Bubble tea shop (Carson)",
+    "description": "Quickly Boba - Premium Bubble Tea; flagship store in Carson, CA",
+    "source": "GitHub org repo QB-Carson/quickly-boba (contributors: Pizzasamrad, Advait-creates), GitHub Pages, HTTP 200",
+    "repo": "https://github.com/QB-Carson/quickly-boba"
+  },
+  {
+    "name": "Cardzilla Collectibles",
+    "liveUrl": "https://cardzilla-collectibles.github.io/CC/",
+    "category": "Collectible card / game store (Lomita)",
+    "description": "Official Website for Cardzilla Collectibles Lomita; showroom for One Piece, Pokemon, Funko POPs, Yu-Gi-Oh, Vanguard",
+    "source": "GitHub org repo Cardzilla-Collectibles/CC (contributors: Advait-creates, Pizzasamrad), GitHub Pages, HTTP 200",
+    "repo": "https://github.com/Cardzilla-Collectibles/CC"
+  },
+  {
+    "name": "WessyTrades / The Trading Circle",
+    "liveUrl": "https://wessytrades.github.io/WT/test_run/",
+    "category": "YouTube / Roblox trading community (online, not a local storefront)",
+    "description": "Repo described as 'Website for WessyTrades Youtube'; site root https://wessytrades.github.io/WT/ returns 404, content lives under /test_run/",
+    "source": "GitHub org repo WessyTrades/WT (contributor: Advait-creates), GitHub Pages",
+    "repo": "https://github.com/WessyTrades/WT"
+  }
+]
