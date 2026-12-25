@@ -1,7 +1,11 @@
 import leadsJson from "./leads.json";
 import type { Lead } from "./types";
+import { normalizeSocial } from "@/lib/contact";
 
-export const leads = leadsJson as Lead[];
+export const leads = (leadsJson as Lead[]).map((lead) => ({
+  ...lead,
+  social: normalizeSocial(lead.social),
+}));
 
 export function getLeadBySlug(slug: string): Lead | undefined {
   return leads.find((lead) => lead.slug === slug);
@@ -29,4 +33,10 @@ export function getNeighborhoods(): string[] {
   return [...new Set(leads.map((lead) => lead.neighborhood))].sort((a, b) =>
     a.localeCompare(b),
   );
+}
+
+export function featuredItems(lead: Lead, limit = 6) {
+  return lead.menuOrServices.flatMap((group) =>
+    group.items.map((item) => ({ ...item, category: group.category })),
+  ).slice(0, limit);
 }

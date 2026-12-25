@@ -6,9 +6,12 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-[#f6f0e6] text-[#1c1712]">
       <header className="border-b border-[#e4d8c6]">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-5">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="font-serif text-2xl">QuantumSites</p>
-          <nav className="flex gap-4 text-sm">
+          <nav className="flex flex-wrap gap-4 text-sm">
+            <a href="#about" className="underline-offset-4 hover:underline">
+              About
+            </a>
             <a href="#previous" className="underline-offset-4 hover:underline">
               Previous work
             </a>
@@ -30,8 +33,7 @@ export default function HomePage() {
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-8 text-[#5c5146]">
             QuantumSites is a working collection of custom websites for Los
-            Angeles area storefronts that currently have no official site.
-            Built by{" "}
+            Angeles area storefronts. Built by{" "}
             <a
               href="https://advait-sharma-portfolio.vercel.app"
               className="underline underline-offset-4"
@@ -53,7 +55,34 @@ export default function HomePage() {
           </p>
         </section>
 
-        <section id="previous" className="border-y border-[#e4d8c6] bg-[#efe6d8]">
+        <section id="about" className="border-y border-[#e4d8c6] bg-[#1c1712] text-[#f6f0e6]">
+          <div className="mx-auto grid max-w-6xl gap-8 px-4 py-16 md:grid-cols-[1.1fr_0.9fr]">
+            <div>
+              <p className="text-xs tracking-[0.28em] text-[#e7b089] uppercase">
+                About QuantumSites
+              </p>
+              <h2 className="mt-3 font-serif text-4xl md:text-5xl">
+                An LA studio portfolio built for real storefronts.
+              </h2>
+            </div>
+            <div className="grid gap-4 text-base leading-8 text-[#e8dccb]">
+              <p>
+                QuantumSites designs complete, multi-page websites for
+                neighborhood businesses: barbershops, bakeries, auto shops,
+                tailors, cafes, and the other trades that keep Los Angeles
+                moving.
+              </p>
+              <p>
+                Every site in this collection is tailored to the business —
+                photography, hours, services, reviews, and a direct line to
+                call. The work is meant to feel finished enough to walk into a
+                shop and present on the spot.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section id="previous" className="border-b border-[#e4d8c6] bg-[#efe6d8]">
           <div className="mx-auto max-w-6xl px-4 py-16">
             <p className="text-xs tracking-[0.28em] text-[#9a3412] uppercase">
               Previous client websites
@@ -106,8 +135,8 @@ export default function HomePage() {
           </h2>
           <p className="mt-4 max-w-2xl text-base leading-7 text-[#5c5146]">
             Search by name or street, then filter by category or neighborhood.
-            Each card opens a standalone site built only from verified listing
-            details.
+            Each card opens a standalone multi-page site built from verified
+            listing details and real local photography.
           </p>
           <div className="mt-8">
             <LeadExplorer

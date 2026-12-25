@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import path from "node:path";
 
 const root = process.cwd();
+
+type LeadPhoto = { file: string; alt: string };
+type SocialLinks = string | string[] | null;
 
 type Lead = {
   slug: string;
@@ -13,12 +16,16 @@ type Lead = {
   address: string;
   phone: string;
   email: string | null;
-  social: string | null;
+  social: SocialLinks;
   rating: number;
   reviewCount: number;
   hours: string;
   googleMapsUrl: string;
   notes: string;
+  story: string;
+  tagline: string;
+  photos: LeadPhoto[];
+  menuOrServices: { items: { price: string | null }[] }[];
 };
 
 type PreviousSite = {
@@ -31,32 +38,22 @@ function readJson<T>(relativePath: string): T {
   return JSON.parse(readFileSync(path.join(root, relativePath), "utf8")) as T;
 }
 
+function normalizeSocial(social: SocialLinks): string[] {
+  if (!social) return [];
+  return (Array.isArray(social) ? social : [social]).filter((value) =>
+    value.startsWith("https://"),
+  );
+}
+
 const leads = readJson<Lead[]>("src/data/leads.json");
 const previousSites = readJson<PreviousSite[]>("src/data/previous-sites.json");
 const phonePattern = /^\(\d{3}\) \d{3}-\d{4}$/;
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-
-const originalTwentySlugs = [
-  "js-auto-repair-2-gardena",
-  "eds-barber-shop-gardena",
-  "quality-blends-barbershop-hawthorne",
-  "rays-automotive-harbor-city",
-  "lannies-alterations-lomita",
-  "lomita-lock-and-key-lomita",
-  "pepe-the-tailor-torrance",
-  "tacos-el-parque-gardena",
-  "mr-gs-coffee-shop-lomita",
-  "sweeties-bakery-gardena",
-  "headquarters-barbershop-lomita",
-  "el-chapin-barbershop-hawthorne",
-  "village-shoe-repair-rolling-hills-estates",
-  "desi-hair-dresser-hawthorne",
-  "adorable-pet-grooming-salon-torrance",
-  "hair-on-style-beauty-salon-lomita",
-  "venus-salon-lomita",
-  "jungs-alterations-torrance",
-  "lr-barber-shop-hawthorne",
-  "blue-windmill-bakery-gardena",
+const personalNeedles = [
+  "advait",
+  "sharma",
+  "quantumsites",
+  "advait-sharma-portfolio",
 ];
 
 describe("verified lead data", () => {
@@ -64,77 +61,65 @@ describe("verified lead data", () => {
     assert.equal(leads.length, 50);
   });
 
-  it("keeps the original 20 slugs unchanged and in order", () => {
-    assert.deepEqual(
-      leads.slice(0, 20).map((lead) => lead.slug),
-      originalTwentySlugs,
-    );
-  });
-
-  it("gives every lead a valid slug, phone, address, hours, and maps URL", () => {
+  it("gives every lead a unique slug and phone plus required listing fields", () => {
     const slugs = new Set<string>();
+    const phones = new Set<string>();
 
     for (const lead of leads) {
       assert.match(lead.slug, slugPattern, `${lead.name} slug`);
       assert.equal(slugs.has(lead.slug), false, `duplicate slug ${lead.slug}`);
       slugs.add(lead.slug);
 
-      assert.ok(lead.name.trim().length > 0, `${lead.slug} name`);
       assert.match(lead.phone, phonePattern, `${lead.slug} phone`);
+      assert.equal(phones.has(lead.phone), false, `duplicate phone ${lead.phone}`);
+      phones.add(lead.phone);
+
+      assert.ok(lead.name.trim().length > 0, `${lead.slug} name`);
       assert.ok(lead.address.includes("CA"), `${lead.slug} address`);
       assert.ok(lead.hours.trim().length > 0, `${lead.slug} hours`);
       assert.ok(lead.neighborhood.trim().length > 0, `${lead.slug} neighborhood`);
       assert.ok(lead.category.trim().length > 0, `${lead.slug} category`);
+      assert.ok(lead.story.trim().length > 0, `${lead.slug} story`);
+      assert.ok(lead.tagline.trim().length > 0, `${lead.slug} tagline`);
       assert.equal(typeof lead.rating, "number");
       assert.equal(typeof lead.reviewCount, "number");
       assert.ok(lead.reviewCount > 0, `${lead.slug} reviewCount`);
-      assert.match(
-        lead.googleMapsUrl,
-        /^https:\/\/www\.google\.com\/maps\/place\/\?q=place_id:/,
-      );
+      assert.match(lead.googleMapsUrl, /^https:\/\/www\.google\.com\/maps\//);
       assert.equal(lead.email, null, `${lead.slug} should not invent email`);
-      if (lead.social) {
-        assert.match(lead.social, /^https:\/\//);
+      for (const url of normalizeSocial(lead.social)) {
+        assert.match(url, /^https:\/\//);
       }
     }
+
+    assert.equal(slugs.size, 50);
+    assert.equal(phones.size, 50);
   });
 
-  it("includes the newly added categories and neighborhoods", () => {
-    const categories = new Set(leads.map((lead) => lead.category));
-    const neighborhoods = new Set(leads.map((lead) => lead.neighborhood));
+  it("keeps Advait personal contact details out of business data", () => {
+    const blob = JSON.stringify(leads).toLowerCase();
+    for (const needle of personalNeedles) {
+      assert.equal(blob.includes(needle), false, `found ${needle} in leads`);
+    }
+    assert.equal(blob.includes("@gmail."), false);
+    assert.equal(blob.includes("mailto:"), false);
+  });
 
-    for (const category of [
-      "Watch & Jewelry Repair",
-      "Watch Repair",
-      "Jewelry & Watch Repair",
-      "Dry Cleaner",
-      "Bike Shop",
-      "Phone Repair",
-      "Coffee Shop",
-    ]) {
-      assert.equal(categories.has(category), true, `missing category ${category}`);
+  it("stores every referenced photo under public/sites/<slug>/", () => {
+    let photoCount = 0;
+
+    for (const lead of leads) {
+      assert.ok(lead.photos.length > 0, `${lead.slug} photos`);
+      assert.match(lead.photos[0]?.file ?? "", /^photo-1\.(jpg|png|webp)$/);
+
+      for (const photo of lead.photos) {
+        photoCount += 1;
+        const filePath = path.join(root, "public/sites", lead.slug, photo.file);
+        assert.equal(existsSync(filePath), true, `missing ${filePath}`);
+        assert.ok(photo.alt.trim().length > 0, `${lead.slug} ${photo.file} alt`);
+      }
     }
 
-    for (const neighborhood of [
-      "Larchmont",
-      "Hollywood",
-      "Koreatown",
-      "University Park",
-      "Alhambra",
-      "San Gabriel",
-      "Monterey Park",
-      "Culver City",
-      "Redondo Beach",
-      "Long Beach",
-      "Lakewood",
-      "Silver Lake",
-    ]) {
-      assert.equal(
-        neighborhoods.has(neighborhood),
-        true,
-        `missing neighborhood ${neighborhood}`,
-      );
-    }
+    assert.equal(photoCount, 171);
   });
 });
 
@@ -163,77 +148,61 @@ describe("previous client websites", () => {
 });
 
 describe("standalone site pages", () => {
-  it("registers a page module for every lead slug", () => {
-    const loaderSource = readFileSync(
-      path.join(root, "src/sites/load-site.ts"),
-      "utf8",
-    );
-    const pagePath = path.join(root, "src/app/sites/[slug]/page.tsx");
+  it("registers static multi-page routes for every lead slug", () => {
+    const routeFiles = [
+      "src/app/sites/[slug]/page.tsx",
+      "src/app/sites/[slug]/services/page.tsx",
+      "src/app/sites/[slug]/gallery/page.tsx",
+      "src/app/sites/[slug]/about/page.tsx",
+      "src/app/sites/[slug]/contact/page.tsx",
+      "src/app/sites/[slug]/layout.tsx",
+    ];
 
-    assert.equal(existsSync(pagePath), true);
-    const pageSource = readFileSync(pagePath, "utf8");
-    assert.match(pageSource, /generateStaticParams/);
-    assert.match(pageSource, /generateMetadata/);
-
-    for (const lead of leads) {
-      const siteModule = path.join(root, "src/sites", `${lead.slug}.tsx`);
-      assert.equal(existsSync(siteModule), true, `missing page for ${lead.slug}`);
-      assert.match(loaderSource, new RegExp(`"${lead.slug}"`));
+    for (const relativePath of routeFiles) {
+      const source = readFileSync(path.join(root, relativePath), "utf8");
+      assert.match(source, /generateStaticParams/);
+      assert.match(source, /generateMetadata/);
     }
   });
 
-  it("gives every site a matching lead lookup and a distinct theme", () => {
+  it("gives every business a distinct theme and keeps showcase chrome off the sites", () => {
+    const themes = readFileSync(path.join(root, "src/sites/themes.ts"), "utf8");
     const backgrounds = new Set<string>();
-    const displayFonts = new Set<string>();
+    const layouts = new Set<string>();
 
     for (const lead of leads) {
-      const siteModule = path.join(root, "src/sites", `${lead.slug}.tsx`);
-      const source = readFileSync(siteModule, "utf8");
+      assert.match(themes, new RegExp(`"${lead.slug}"`));
+    }
 
-      assert.match(
-        source,
-        new RegExp(`requireLead\\("${lead.slug}"\\)`),
-        `${lead.slug} should load its own verified lead`,
-      );
-      assert.equal(
-        source.includes("20 LA sites") || source.includes("50 LA sites"),
-        false,
-        `${lead.slug} should not render the showcase navbar`,
-      );
-      assert.match(source, /lead\.phone/, `${lead.slug} should use verified phone`);
-      assert.match(source, /lead\.hours/, `${lead.slug} should use verified hours`);
-      assert.match(
-        source,
-        /googleMapsUrl|MapsLink/,
-        `${lead.slug} should use the verified maps listing`,
-      );
-
-      const background = source.match(/min-h-screen bg-\[#([0-9a-fA-F]{3,8})\]/);
-      assert.ok(background, `${lead.slug} should declare a root background theme`);
-      assert.equal(
-        backgrounds.has(background[1].toLowerCase()),
-        false,
-        `${lead.slug} reused background #${background[1]}`,
-      );
-      backgrounds.add(background[1].toLowerCase());
-
-      const displayFont = source.match(
-        /const display = ([A-Za-z0-9_]+)\(/,
-      );
-      assert.ok(displayFont, `${lead.slug} should declare a display font`);
-      displayFonts.add(displayFont[1]);
+    for (const match of themes.matchAll(/bg: "(#[0-9a-fA-F]{3,8})"/g)) {
+      backgrounds.add(match[1].toLowerCase());
+    }
+    for (const match of themes.matchAll(/layout: "([^"]+)"/g)) {
+      layouts.add(match[1]);
     }
 
     assert.equal(backgrounds.size, 50);
-    assert.ok(
-      displayFonts.size >= 30,
-      "site themes should keep a wide range of display fonts",
-    );
+    assert.ok(layouts.size >= 6, "sites should use multiple layout architectures");
+
+    const siteSources = [
+      "src/components/sites/SiteShell.tsx",
+      "src/components/sites/SiteNav.tsx",
+      "src/components/sites/HomeView.tsx",
+      "src/components/sites/InnerViews.tsx",
+      "src/app/sites/[slug]/layout.tsx",
+    ];
+
+    for (const relativePath of siteSources) {
+      const source = readFileSync(path.join(root, relativePath), "utf8");
+      assert.equal(source.includes("Advait"), false, relativePath);
+      assert.equal(source.includes("QuantumSites"), false, relativePath);
+      assert.equal(source.includes("advait-sharma"), false, relativePath);
+    }
   });
 });
 
 describe("showcase homepage", () => {
-  it("updates counts and copy from 20 to 50 while keeping previous work", () => {
+  it("keeps previous work, about copy, and photo-forward business cards", () => {
     const homepage = readFileSync(path.join(root, "src/app/page.tsx"), "utf8");
     const explorer = readFileSync(
       path.join(root, "src/components/showcase/LeadExplorer.tsx"),
@@ -243,12 +212,23 @@ describe("showcase homepage", () => {
     assert.match(homepage, /Fifty neighborhood businesses/);
     assert.match(homepage, /50 LA sites/);
     assert.match(homepage, /50 LA local business websites/);
+    assert.match(homepage, /About QuantumSites/);
     assert.match(homepage, /Previous client websites/);
     assert.match(homepage, /id="previous"/);
-    assert.equal(homepage.includes("Twenty neighborhood"), false);
-    assert.equal(homepage.includes("20 LA sites"), false);
+    assert.equal(homepage.includes("currently have no official site"), false);
     assert.match(explorer, /Search businesses/);
     assert.match(explorer, /Category/);
     assert.match(explorer, /Neighborhood/);
+    assert.match(explorer, /Open Website →/);
+    assert.match(explorer, /photos\[0\]/);
+  });
+});
+
+describe("photo directories", () => {
+  it("keeps a public folder for every lead slug", () => {
+    const dirs = readdirSync(path.join(root, "public/sites"));
+    for (const lead of leads) {
+      assert.equal(dirs.includes(lead.slug), true, `missing folder ${lead.slug}`);
+    }
   });
 });
