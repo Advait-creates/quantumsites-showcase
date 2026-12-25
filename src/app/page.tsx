@@ -13,7 +13,7 @@ export default function HomePage() {
               Previous work
             </a>
             <a href="#ready" className="underline-offset-4 hover:underline">
-              20 LA sites
+              50 LA sites
             </a>
           </nav>
         </div>
@@ -25,7 +25,7 @@ export default function HomePage() {
             LA Local Business Showcase
           </p>
           <h1 className="mt-4 max-w-4xl font-serif text-5xl leading-[1.05] md:text-7xl">
-            Twenty neighborhood businesses, each with a site that already feels
+            Fifty neighborhood businesses, each with a site that already feels
             like theirs.
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-8 text-[#5c5146]">
@@ -102,7 +102,7 @@ export default function HomePage() {
             Ready-to-go
           </p>
           <h2 className="mt-3 font-serif text-4xl">
-            20 LA local business websites
+            50 LA local business websites
           </h2>
           <p className="mt-4 max-w-2xl text-base leading-7 text-[#5c5146]">
             Search by name or street, then filter by category or neighborhood.

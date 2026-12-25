@@ -17,7 +17,7 @@ const outfit = Outfit({
 export const metadata: Metadata = {
   title: "QuantumSites · LA Local Business Showcase",
   description:
-    "A showcase of custom websites for Los Angeles area local businesses, built by Advait Sharma.",
+    "A showcase of 50 custom websites for Los Angeles area local businesses, built by Advait Sharma.",
 };
 
 export default function RootLayout({
