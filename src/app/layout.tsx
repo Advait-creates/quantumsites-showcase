@@ -20,7 +20,9 @@ export const metadata: Metadata = {
     "A showcase of custom websites for Los Angeles area local businesses, built by Advait Sharma.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
       lang="en"
