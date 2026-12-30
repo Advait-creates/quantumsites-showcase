@@ -22,4 +22,4 @@ npm run build
 npm run dev
 ```
 
-Inquiry forms on the business sites stay on the page. They do not send messages. Each site lists the verified phone number for real contact.
+
