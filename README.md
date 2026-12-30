@@ -9,7 +9,7 @@ A Next.js App Router showcase of custom websites for Los Angeles area local busi
 - `/sites/<slug>/about` — neighborhood story and review highlights
 - `/sites/<slug>/contact` — hours, directions, and click-to-call
 
-Lead data lives in `src/data/leads.json`. Verified photos are served from `public/sites/<slug>/`. Previous client sites live in `src/data/previous-sites.json`. WessyTrades is excluded from the showcase because it is an online community, not a local storefront.
+Lead data lives in `src/data/leads.json`. Verified photos are served from `public/sites/<slug>/`. Previous client sites live in `src/data/previous-sites.json`.
 
 ## Scripts
 
